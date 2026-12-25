@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lantern — grounded answers with the receipts attached</title>
+<meta name="description" content="Retrieval over a 1.08M-character corpus with every score exposed: BM25, character trigrams, reciprocal rank fusion, MMR, and answers assembled from cited sentences. No embeddings, no API key, no server." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eceef2'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%231d4ed8'/%3E%3C/svg%3E" />
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="mark"></span>lantern</div>
+    <form class="ask" id="ask-form">
+      <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Ask the corpus — try: how does the borrow checker prevent data races" />
+      <button type="submit" id="ask-btn">ask</button>
+    </form>
+    <div class="meter" id="meter"><span class="spinner"></span> indexing</div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="col">
+    <section class="panel">
+      <div class="panel-head">
+        <span>answer</span>
+        <div class="tabs" id="mode-tabs">
+          <button class="on" data-mode="extractive">cited sentences</button>
+          <button data-mode="model">local model</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="answer" id="answer"><p class="answer-empty">Indexing 111 chapters of the Rust Book…</p></div>
+        <p class="note" id="answer-note"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span id="results-head">retrieved passages</span>
+        <span id="results-meta"></span>
+      </div>
+      <div id="results"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>why these results</span><span>every score, unfiltered</span></div>
+      <div class="panel-body" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>chapter</th><th class="num">bm25</th><th class="num">trigram</th><th class="num">rrf</th><th class="num">ranks</th></tr></thead>
+          <tbody id="score-table"><tr><td colspan="6" style="color:var(--ink-faint)">waiting for a query</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>query terms</span><span>contribution to the top hit</span></div>
+      <div class="panel-body" id="term-panel"><p class="note">Nothing yet.</p></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel">
+      <div class="panel-head">
+        <span id="reader-title">source</span>
+        <span id="reader-meta"></span>
+      </div>
+      <div class="reader" id="reader"><div class="reader-empty">Pick a passage on the left. The cited sentence gets highlighted in the chapter it came from, so you can read the surrounding argument instead of trusting the snippet.</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>index</span><span id="index-built">—</span></div>
+      <div class="panel-body">
+        <div class="stats">
+          <div class="stat"><div class="k">chapters</div><div class="v" id="s-docs">—</div></div>
+          <div class="stat"><div class="k">chunks</div><div class="v" id="s-chunks">—</div></div>
+          <div class="stat"><div class="k">terms</div><div class="v" id="s-terms">—</div></div>
+          <div class="stat"><div class="k">avg chunk</div><div class="v" id="s-avg">—</div></div>
+        </div>
+        <p class="note" id="index-note"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>retrieval quality</span><span>22 labelled questions</span></div>
+      <div class="panel-body" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>retriever</th><th class="num">hit@5</th><th class="num">mrr</th><th class="num">recall@5</th></tr></thead>
+          <tbody id="eval-table"><tr><td colspan="4" style="color:var(--ink-faint)">measuring…</td></tr></tbody>
+        </table>
+        <p class="note">Hit@5: the answer-bearing chapter appears in the first five chunks. MRR: how high it ranks. Recall@5: share of the expected chapters found. Measured on this machine, in this tab, on every load.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>local model</span><span>optional</span></div>
+      <div class="panel-body">
+        <p class="note" style="margin-top:0">
+          The default answer is assembled from cited sentences, so it cannot invent anything. If you run a model on your own machine, paste its endpoint and the same retrieved passages are sent as a prompt, with the prompt shown in full below.
+        </p>
+        <div class="model-row">
+          <input id="endpoint" value="http://localhost:11434" spellcheck="false" />
+          <input id="model" value="llama3.2" spellcheck="false" style="max-width:150px" />
+          <button class="ghost" id="save-model">use it</button>
+        </div>
+        <p class="note" id="model-note">Ollama needs <code>OLLAMA_ORIGINS=*</code> to accept requests from this page. Nothing is sent anywhere unless you turn this on.</p>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-size:12.5px;color:var(--ink-soft)">prompt sent to the model</summary>
+          <pre id="prompt" style="font-family:var(--mono);font-size:11px;line-height:1.6;white-space:pre-wrap;color:var(--ink-soft);background:var(--paper);padding:12px;border-radius:4px;margin-top:8px"></pre>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div>Corpus: <em>The Rust Programming Language</em>, Steve Klabnik and Carol Nichols — MIT OR Apache-2.0, The Rust Project Developers. 111 chapters, 1,084,540 characters, indexed in the browser.</div>
+  <div><a href="https://github.com/Aditya2375/lantern">source</a> · MIT · Aditya Kulkarni</div>
+</footer>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
