@@ -7,7 +7,7 @@ answer is quoted from a document, with the chapter and character range attached.
 **Live:** https://aditya2375.github.io/lantern/
 
 - Corpus: *The Rust Programming Language* — 111 chapters, 987,263 characters, MIT OR Apache-2.0
-- 2,291 sentence-aligned chunks, 3,890-term index, built in about half a second
+- 2,291 sentence-aligned chunks, 3,868-term index, built in about half a second
 - Retrieval: Okapi BM25 + a phrase-proximity boost, then MMR for diversity
 - Answers: extractive. Nothing is generated, so nothing can be invented
 - Optional: point it at a local model (Ollama) and the same retrieved passages become the prompt,
