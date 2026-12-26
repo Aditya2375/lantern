@@ -110,12 +110,12 @@ function renderResults() {
     return `<div class="result" data-i="${i}">
       <div class="result-top">
         <div class="result-title">${esc(r.docTitle)}</div>
-        <div class="result-rank">#${i + 1} · rrf ${r.fusedScore.toFixed(4)}</div>
+        <div class="result-rank">#${i + 1} · score ${r.fusedScore.toFixed(4)}</div>
       </div>
       <div class="result-text">${esc(r.text.replace(/\s+/g, ' ').slice(0, 320))}</div>
       <div class="result-scores">
         <span>bm25 <b>${r.ranks[0] ? 'rank ' + r.ranks[0] : '—'}</b></span>
-        <span>trigram <b>${r.ranks[1] ? 'rank ' + r.ranks[1] : '—'}</b></span>
+        <span>phrase <b>${r.ranks[1] ? 'rank ' + r.ranks[1] : '—'}</b></span>
         <span>chars <b>${r.start}–${r.end}</b></span>
       </div>
       <div class="bars">${bars}</div>
@@ -146,11 +146,26 @@ function renderReader(doc, hit, chunk) {
   marks.sort((a, b) => a.start - b.start);
   let html = '';
   let cursor = 0;
-  for (const m of marks) {
-    if (m.start < cursor) continue;
-    html += esc(doc.text.slice(cursor, m.start));
-    html += `<mark class="${m.cls}">${esc(doc.text.slice(m.start, m.end))}</mark>`;
-    cursor = m.end;
+  // The cited sentence sits inside the retrieved chunk, so the two highlights
+  // nest: the band is the chunk, the hit is the sentence inside it.
+  const bands = marks.filter((m) => m.cls === 'band');
+  const hits = marks.filter((m) => m.cls === 'hit');
+  for (const b of bands) {
+    if (b.start < cursor) continue;
+    html += esc(doc.text.slice(cursor, b.start));
+    const inner = hits.find((h) => h.start >= b.start && h.end <= b.end);
+    if (inner) {
+      html += `<mark class="band">${esc(doc.text.slice(b.start, inner.start))}<mark class="hit">${esc(doc.text.slice(inner.start, inner.end))}</mark>${esc(doc.text.slice(inner.end, b.end))}</mark>`;
+    } else {
+      html += `<mark class="band">${esc(doc.text.slice(b.start, b.end))}</mark>`;
+    }
+    cursor = b.end;
+  }
+  for (const h of hits) {
+    if (h.start < cursor) continue;
+    html += esc(doc.text.slice(cursor, h.start));
+    html += `<mark class="hit">${esc(doc.text.slice(h.start, h.end))}</mark>`;
+    cursor = h.end;
   }
   html += esc(doc.text.slice(cursor));
   const reader = $('#reader');

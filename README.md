@@ -6,7 +6,7 @@ answer is quoted from a document, with the chapter and character range attached.
 
 **Live:** https://aditya2375.github.io/lantern/
 
-- Corpus: *The Rust Programming Language* — 111 chapters, 987,263 characters, MIT OR Apache-2.0
+- Corpus: *The Rust Programming Language* — 111 chapters, 987,265 characters, MIT OR Apache-2.0
 - 2,291 sentence-aligned chunks, 3,868-term index, built in about half a second
 - Retrieval: Okapi BM25 + a phrase-proximity boost, then MMR for diversity
 - Answers: extractive. Nothing is generated, so nothing can be invented
@@ -21,8 +21,8 @@ tokenizer beats a small dense retriever on exact technical vocabulary, and it is
 can open any result and see which terms scored and how much. The page states its measured
 retrieval quality instead of claiming semantic understanding.
 
-That trade is a choice, not a limitation of the design: `src/pipeline.js` takes a list of ranked
-lists and fuses them, so adding a dense retriever later is one more entry in that list.
+That trade is a choice, not a limitation of the design: `src/fuse.js` already carries reciprocal
+rank fusion, so adding a dense retriever later is one more ranked list to fuse.
 
 ## Measured, not claimed
 
@@ -92,7 +92,7 @@ key is involved.
 | `src/chunk.js` | sentence split and offset-preserving chunking |
 | `src/bm25.js` | inverted index, idf, per-term scoring contributions |
 | `src/proximity.js` | smallest-window phrase scoring |
-| `src/fuse.js` | MMR |
+| `src/fuse.js` | reciprocal rank fusion and MMR |
 | `src/answer.js` | sentence ranking, citation assembly, prompt building |
 | `src/eval.js` | 22 labelled queries and the metrics |
 | `src/pipeline.js` | the six steps above, in order |
@@ -107,7 +107,7 @@ key is involved.
 - **Why extractive answers?** A grounded answer that cannot hallucinate is worth more than a
   fluent one that can, and it makes the citations checkable: click one and the sentence is
   highlighted in its chapter.
-- **What breaks at scale?** The index lives in memory (about 40 MB at this size), and the whole
+- **What breaks at scale?** The index lives in memory (about 20 MB at this size), and the whole
   corpus is downloaded on load. A 100 MB corpus would need a worker, a serialised index and
   streaming — the seams are in `buildPipeline` and `retrieve`.
 

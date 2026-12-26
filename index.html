@@ -4,10 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>lantern — grounded answers with the receipts attached</title>
-<meta name="description" content="Retrieval over a 1.08M-character corpus with every score exposed: BM25, character trigrams, reciprocal rank fusion, MMR, and answers assembled from cited sentences. No embeddings, no API key, no server." />
+<meta name="description" content="Retrieval over 987,265 characters of the Rust book with every score exposed: BM25, a phrase-proximity boost, MMR, and answers assembled from cited sentences. No embeddings, no API key, no server." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="lantern — grounded answers with the receipts attached" />
+<meta property="og:description" content="BM25 and phrase proximity over 111 chapters of the Rust book, with every score on screen and answers assembled from cited sentences." />
+<meta property="og:url" content="https://aditya2375.github.io/lantern/" />
+<meta name="twitter:card" content="summary" />
 <link rel="stylesheet" href="assets/style.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eceef2'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%231d4ed8'/%3E%3C/svg%3E" />
 </head>
@@ -52,7 +57,7 @@
       <div class="panel-head"><span>why these results</span><span>every score, unfiltered</span></div>
       <div class="panel-body" style="overflow-x:auto">
         <table>
-          <thead><tr><th>#</th><th>chapter</th><th class="num">bm25</th><th class="num">trigram</th><th class="num">rrf</th><th class="num">ranks</th></tr></thead>
+          <thead><tr><th>#</th><th>chapter</th><th class="num">bm25</th><th class="num">phrase</th><th class="num">fused</th><th class="num">ranks</th></tr></thead>
           <tbody id="score-table"><tr><td colspan="6" style="color:var(--ink-faint)">waiting for a query</td></tr></tbody>
         </table>
       </div>
@@ -119,7 +124,7 @@
 </main>
 
 <footer class="foot">
-  <div>Corpus: <em>The Rust Programming Language</em>, Steve Klabnik and Carol Nichols — MIT OR Apache-2.0, The Rust Project Developers. 111 chapters, 1,084,540 characters, indexed in the browser.</div>
+  <div>Corpus: <em>The Rust Programming Language</em>, Steve Klabnik and Carol Nichols — MIT OR Apache-2.0, The Rust Project Developers. 111 chapters, 987,265 characters, indexed in the browser.</div>
   <div><a href="https://github.com/Aditya2375/lantern">source</a> · MIT · Aditya Kulkarni</div>
 </footer>
 

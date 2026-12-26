@@ -45,8 +45,15 @@ export function rankSentences(chunks, ranked, idf, query, limit = 4) {
     chosen.push(s);
     if (chosen.length >= limit) break;
   }
-  // present in reading order, which is how a person would answer
-  chosen.sort((a, b) => (a.docId === b.docId ? a.start - b.start : a.score - b.score < 0 ? -1 : 1));
+  // Present in reading order: the strongest chapter first, then by position
+  // inside it. A plain comparator on (doc, start) is not transitive, so the
+  // chapter order is decided first and used as the primary key.
+  const docScore = new Map();
+  for (const s of chosen) docScore.set(s.docId, Math.max(docScore.get(s.docId) || 0, s.score));
+  chosen.sort((a, b) => {
+    if (a.docId === b.docId) return a.start - b.start;
+    return (docScore.get(b.docId) || 0) - (docScore.get(a.docId) || 0);
+  });
   return chosen;
 }
 
