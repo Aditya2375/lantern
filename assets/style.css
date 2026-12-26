@@ -233,3 +233,20 @@ tr.clickable:hover { background: rgba(29, 78, 216, 0.04); }
 }
 
 .reader-body mark.band { background: rgba(29, 78, 216, 0.07); }
+
+/* ---------- narrow screens ----------
+   A 1fr grid track cannot shrink below its content's min-content width, which
+   is what a wide table inside a panel is. minmax(0, 1fr) can, and the panel
+   body scrolls sideways instead of the page. */
+@media (max-width: 1000px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .main > .col { min-width: 0; }
+  .panel-body { overflow-x: auto; }
+  .panel table { width: 100%; }
+}
+@media (max-width: 700px) {
+  .top-inner { grid-template-columns: 1fr; gap: 10px; }
+  .ask { width: 100%; min-width: 0; }
+  .ask input { min-width: 0; width: 100%; }
+  .main { gap: 16px; }
+}
