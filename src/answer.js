@@ -4,6 +4,17 @@
 import { splitSentences } from './chunk.js';
 import { tokenize, queryTerms } from './tokenize.js';
 
+// The book is markdown: emphasis markers and inline code leak into a quoted
+// sentence and make an extractive answer look like a broken paste.
+function clean(text) {
+  return String(text)
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(^|\s)_([^_\n]{1,120})_(?=\s|$|[.,;:!?])/g, '$1$2')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+}
+
 export function rankSentences(chunks, ranked, idf, query, limit = 4) {
   const terms = queryTerms(query);
   const scored = [];
@@ -25,7 +36,7 @@ export function rankSentences(chunks, ranked, idf, query, limit = 4) {
       const lengthPenalty = 1 / (1 + Math.abs(s.text.length - 180) / 320);
       const score = weight * (0.55 + 0.45 * coverage) * lengthPenalty * (1 + 0.35 * (norm / (ranked[0].score || 1)));
       scored.push({
-        text: s.text.trim(),
+        text: clean(s.text),
         start: chunk.start + s.start,
         end: chunk.start + s.end,
         docId: chunk.docId,

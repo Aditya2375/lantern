@@ -30,7 +30,7 @@ console.log('answer sentences:', ans.sentences.length);
 for (const s of ans.sentences) console.log(' -', s.docId, JSON.stringify(s.text.slice(0, 110)));
 
 const bm = evaluate((q, depth) => retrieve(pipeline, q, { limit: depth }).results);
-console.log(`bm25+trigram: hit@5 ${(bm.hit5 * 100).toFixed(1)}%  MRR ${bm.mrr.toFixed(3)}  recall@5 ${(bm.recall5 * 100).toFixed(1)}%`);
+console.log(`bm25+phrase:  hit@5 ${(bm.hit5 * 100).toFixed(1)}%  MRR ${bm.mrr.toFixed(3)}  recall@5 ${(bm.recall5 * 100).toFixed(1)}%`);
 const lexicalOnly = evaluate((q, depth) => retrieve(pipeline, q, { limit: depth, useTrigram: false }).results);
 console.log(`bm25 only:    hit@5 ${(lexicalOnly.hit5 * 100).toFixed(1)}%  MRR ${lexicalOnly.mrr.toFixed(3)}  recall@5 ${(lexicalOnly.recall5 * 100).toFixed(1)}%`);
 const misses = bm.perQuery.filter((p) => p.rank === 0 || p.rank > 5);

@@ -73,16 +73,20 @@ function renderAnswer() {
     const html = result.sentences.map((s) => {
       const key = `${s.docId}:${s.start}`;
       if (!citations.has(key)) citations.set(key, ++n);
-      return `<p>${esc(s.text)}<span class="cite" data-key="${key}" title="${esc(s.docTitle)}">[${citations.get(key)}]</span></p>`;
+      return `<p>${esc(s.text)}<span class="cite" data-key="${key}" title="${esc(s.docTitle)}" tabindex="0" role="button" aria-label="show source ${citations.get(key)}">[${citations.get(key)}]</span></p>`;
     }).join('');
     el.innerHTML = html;
     note.innerHTML = `Assembled from ${result.sentences.length} sentences in ${new Set(result.sentences.map((s) => s.docId)).size} chapters. No text was generated; every clause above exists in the corpus. <a href="#" id="show-sources">show sources</a>`;
     const link = $('#show-sources');
     if (link) link.addEventListener('click', (e) => { e.preventDefault(); openCitation(result.sentences[0]); });
-    el.querySelectorAll('.cite').forEach((c) => c.addEventListener('click', () => {
-      const sentence = result.sentences.find((s) => `${s.docId}:${s.start}` === c.dataset.key);
-      if (sentence) openCitation(sentence);
-    }));
+    el.querySelectorAll('.cite').forEach((c) => {
+      const open = () => {
+        const sentence = result.sentences.find((s) => `${s.docId}:${s.start}` === c.dataset.key);
+        if (sentence) openCitation(sentence);
+      };
+      c.addEventListener('click', open);
+      c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
   } else {
     el.innerHTML = state.model && state.model.text
       ? state.model.text.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join('')
@@ -107,7 +111,7 @@ function renderResults() {
   el.innerHTML = results.map((r, i) => {
     const max = results[0].fusedScore || 1;
     const bars = Array.from({ length: 12 }, (_, b) => `<i style="width:${Math.max(2, (r.fusedScore / max) * 8).toFixed(1)}px;opacity:${b < Math.round((r.fusedScore / max) * 12) ? 0.75 : 0.12}"></i>`).join('');
-    return `<div class="result" data-i="${i}">
+    return `<div class="result" data-i="${i}" tabindex="0" role="button" aria-label="passage ${i + 1}: ${esc(r.docTitle)}">
       <div class="result-top">
         <div class="result-title">${esc(r.docTitle)}</div>
         <div class="result-rank">#${i + 1} · score ${r.fusedScore.toFixed(4)}</div>
@@ -121,7 +125,12 @@ function renderResults() {
       <div class="bars">${bars}</div>
     </div>`;
   }).join('');
-  el.querySelectorAll('.result').forEach((node) => node.addEventListener('click', () => selectResult(Number(node.dataset.i), true)));
+  el.querySelectorAll('.result').forEach((node) => {
+    node.addEventListener('click', () => selectResult(Number(node.dataset.i), true));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectResult(Number(node.dataset.i), true); }
+    });
+  });
 }
 
 function selectResult(i, scroll) {
